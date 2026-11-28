@@ -221,6 +221,10 @@ jobs:
           path: dist
           merge-multiple: true
 
+      # vano-wsl is an artifact only so the Windows job can build it into vano.exe: never an asset.
+      - name: Leave out the WSL agent
+        run: rm -f dist/vano-wsl
+
       # The manifest the in-app updater reads (telaio-update). The asset names are found by
       # glob, so the step fails if the macOS or Windows package is missing.
       - name: Write latest.json
