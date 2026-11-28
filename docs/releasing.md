@@ -4,8 +4,10 @@ Publishing a version means pushing a tag. The `Release` workflow
 (`.github/workflows/release.yml`) builds Vano for every platform, attaches the binaries to the
 GitHub release of that tag and publishes it. The `Build` workflow (`build.yml`) is the per-push CI.
 The `Website` workflow (`website.yml`) publishes `site/` to GitHub Pages (vano.tanis.codes) on
-every push to `main` that touches it, rebuilt from scratch each time, with no gh-pages branch; its
-download links point to the latest release, so it needs no step of its own here. There is no APT,
+every push to `main` that touches it and when a release is published, rebuilt from scratch each
+time, with no gh-pages branch. It points the download buttons at the files of the latest stable
+release and shows its version (`site/docs-src/release_links.py`), so it needs no step of its own
+here. There is no APT,
 DNF, Homebrew or winget automation yet: only the AUR `PKGBUILD` template exists, and it is
 published by hand.
 

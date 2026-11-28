@@ -8,6 +8,9 @@ on:
     paths:
       - "site/**"
       - ".github/workflows/website.yml"
+  # A stable release changes the download links and the version the pages show.
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -38,6 +41,19 @@ jobs:
       # site/i18n the translations of site/es, gl and it, not pages.
       - name: Assemble the site
         run: rsync -a --exclude screenshots/ --exclude docs-src/ --exclude i18n/ --exclude README.md site/ _site/
+
+      # The download buttons point at the files of the latest stable release, and the pages show
+      # its version. Without a stable release they keep linking to the releases page.
+      - name: Link the downloads to the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
+          if [ -z "$tag" ]; then
+            echo "No stable release yet, the downloads link to the releases page."
+            exit 0
+          fi
+          python3 site/docs-src/release_links.py _site "$tag"
 
       - uses: actions/configure-pages@v6
 

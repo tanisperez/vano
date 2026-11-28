@@ -1012,13 +1012,38 @@ kbd {
 }
 
 .channel .code {
+    display: flex;
+    align-items: flex-start;
     margin-top: 16px;
     border-radius: var(--r-lg);
     box-shadow: none;
 }
 
 .channel .code pre {
+    /* min-width 0: long lines scroll inside the block instead of widening it. */
+    flex: 1;
+    min-width: 0;
     font-size: 13px;
+}
+
+/* Added by js/copy.js, in its own column so it never covers a scrolled line. Always visible:
+   there is no hover on a phone. */
+.copy-code {
+    flex: none;
+    margin: 12px 12px 0 0;
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--raised);
+    color: var(--fg-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.copy-code:hover,
+.copy-code:focus-visible {
+    color: var(--fg);
 }
 
 .channel .code pre .prompt {
@@ -1148,4 +1173,64 @@ kbd {
     * {
         transition: none !important;
     }
+}
+
+/* The Linux package picker. js/download.js makes the Download button follow it, so without
+   JavaScript (no data-theme on the root, see js/theme.js) it stays hidden. */
+.download .picker {
+    position: relative;
+    display: none;
+    margin-top: 24px;
+}
+
+:root[data-theme] .download .picker {
+    display: block;
+}
+
+:root[data-theme] .download .picker + .btn {
+    margin-top: 12px;
+}
+
+.download .picker select {
+    appearance: none;
+    width: 100%;
+    height: 44px;
+    padding: 0 40px 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    background: var(--raised);
+    color: var(--fg);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.download .picker select:hover {
+    background: var(--hover);
+}
+
+.download .picker select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.download .picker::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 17px;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid var(--fg-muted);
+    border-bottom: 1.5px solid var(--fg-muted);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+}
+
+.release-line {
+    margin-top: 24px;
+    text-align: center;
+    color: var(--fg-subtle);
+    font-size: 14px;
 }

@@ -120,8 +120,6 @@
   "Download the disk image": "Descargar a imaxe de disco",
   "x86_64. A": "x86_64. Un",
   "for Debian and Ubuntu, an": "para Debian e Ubuntu, un",
-  "Download a package": "Descargar un paquete",
-  "Files": "Ficheiros",
   "Install on Linux": "Instalar en Linux",
   "With the install script, Vano updates itself. A package installs from the folder you downloaded it to; to update it, install the package of the new version the same way.": "Co script de instalación, Vano actualízase só. Un paquete instálase desde o cartafol onde o descargaches; para actualizalo, instala igual o paquete da nova versión.",
   "Any Linux distribution": "Calquera distribución Linux",
@@ -157,7 +155,16 @@
   "Download Vano, the native open source disk analyzer, for Linux (install script, deb, rpm, tarball), Windows (installer or portable) and macOS.": "Descarga Vano, o analizador de disco nativo e de código aberto, para Linux (script de instalación, deb, rpm, tarball), Windows (instalador ou portable) e macOS.",
   "The native open source disk analyzer for Linux (install script, deb, rpm, tarball), Windows (installer or portable) and macOS.": "O analizador de disco nativo e de código aberto para Linux (script de instalación, deb, rpm, tarball), Windows (instalador ou portable) e macOS.",
   "for Fedora and openSUSE, a": "para Fedora e openSUSE, un",
-  "for Arch, and a tarball for everything else.": "para Arch, e un tarball para todo o demais.",
   "Also for CachyOS, Manjaro and EndeavourOS.": "Tamén para CachyOS, Manjaro e EndeavourOS.",
-  "Arch Linux": "Arch Linux"
+  "Arch Linux": "Arch Linux",
+  ", which keeps Vano up to date.": ", que mantén Vano ao día.",
+  ".deb, Debian and Ubuntu": ".deb, Debian e Ubuntu",
+  ".pkg.tar.zst, Arch Linux": ".pkg.tar.zst, Arch Linux",
+  ".rpm, Fedora and openSUSE": ".rpm, Fedora e openSUSE",
+  ".tar.gz, any distribution": ".tar.gz, calquera distribución",
+  "Every file and its SHA-256 checksum are on the": "Todos os ficheiros e a súa suma SHA-256 están na",
+  "Linux package": "Paquete de Linux",
+  "Version …": "Versión …",
+  "for Arch, and a tarball for everything else. Or the": "para Arch, e un tarball para todo o demais. Ou o",
+  "releases page": "páxina de versións"
 }

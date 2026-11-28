@@ -4,7 +4,11 @@ The landing page, install page and user documentation served at <https://vano.ta
 Plain HTML, CSS and JavaScript, no dependencies. The only build step generates the documentation
 pages. Same structure and stylesheets as Postino's site.
 
-- `index.html`, `install.html`: the pages. The download links point to the latest GitHub release.
+- `index.html`, `install.html`: the pages. In git the download links point to the latest release
+  page and the version is `…`. When the site is published, `docs-src/release_links.py` points each
+  button at its file in the latest stable release and shows the version. `js/download.js` makes
+  the Linux Download button follow the package picker, and `js/copy.js` adds the Copy buttons to
+  the command blocks.
 - `404.html`: the page GitHub Pages serves for any missing address. Its links are absolute.
 - SEO: every page has a description, a canonical URL, Open Graph and Twitter tags with the card
   `img/og.png` (1200x630). The home page has JSON-LD (`WebSite` and `SoftwareApplication`), and
