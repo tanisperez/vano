@@ -1,5 +1,5 @@
 //! The home screen: the connected disks, the WSL 2 distributions on Windows, the home folder and
-//! the folder picker, the recent scans, and a footer with the Scan button.
+//! the folder picker, the Scan button, the recent scans, and a note about what removing does.
 
 use gpui_kit::assets::IconName as Lucide;
 use gpui_kit::component::scroll::ScrollableElement as _;
@@ -15,8 +15,8 @@ use crate::state::target::{Target, TargetKind, disk_name, drive_label};
 use crate::state::trash::trash_key;
 use crate::state::usage::Severity;
 use crate::theme::metrics::{
-    DRIVE_BAR_HEIGHT, FOLDER_CARD_HEIGHT, HOME_COLUMN_WIDTH, HOME_LOGO_SIZE, RADIUS_LG,
-    RECENT_ROW_HEIGHT, WSL_ROW_HEIGHT,
+    DRIVE_BAR_HEIGHT, FOLDER_CARD_MIN_WIDTH, HOME_COLUMN_WIDTH, HOME_LOGO_SIZE, RADIUS_LG,
+    RECENT_ROW_HEIGHT, SCAN_BUTTON_HEIGHT, SCAN_BUTTON_MIN_WIDTH, WSL_ROW_HEIGHT,
 };
 use crate::theme::{Palette, PaletteExt, VanoColors};
 
@@ -42,29 +42,56 @@ impl AppView {
         let palette = &*palette;
         let mono = cx.theme().mono_font_family.clone();
 
+        // The column fills the screen's height at least, so the note about removals sits at the
+        // bottom when everything above it fits.
         let column = v_flex()
             .w_full()
             .max_w(px(HOME_COLUMN_WIDTH))
+            .min_h_full()
             .pt(px(32.0))
-            .pb(px(16.0))
-            .gap(px(20.0))
             .child(render_header(palette))
-            .child(self.render_drives(palette, &mono, cx))
-            .children((!self.distros.is_empty()).then(|| self.render_wsl(palette, &mono, cx)))
-            .child(self.render_folders(palette, &mono, cx))
-            .children((!self.recents.is_empty()).then(|| self.render_recents(palette, &mono, cx)));
-
-        v_flex()
-            .size_full()
+            .child(
+                v_flex()
+                    .mt(px(24.0))
+                    .gap(px(20.0))
+                    .child(self.render_drives(palette, &mono, cx))
+                    .children(
+                        (!self.distros.is_empty()).then(|| self.render_wsl(palette, &mono, cx)),
+                    )
+                    .child(self.render_folders(palette, &mono, cx)),
+            )
+            .child(self.render_scan_button(palette, cx))
+            .children((!self.recents.is_empty()).then(|| {
+                div()
+                    .mt(px(28.0))
+                    .child(self.render_recents(palette, &mono, cx))
+            }))
+            .child(div().flex_1().min_h(px(16.0)))
             .child(
                 div()
-                    .id("home")
-                    .flex_1()
-                    .min_h_0()
-                    .overflow_y_scrollbar()
-                    .child(h_flex().justify_center().px(px(40.0)).child(column)),
+                    .mt(px(12.0))
+                    .pt(px(12.0))
+                    .pb(px(18.0))
+                    .border_t_1()
+                    .border_color(palette.border)
+                    .text_size(px(12.0))
+                    .line_height(px(17.0))
+                    .text_color(palette.fg_muted)
+                    .child(t!(trash_key!("home.footer"))),
+            );
+
+        div()
+            .id("home")
+            .size_full()
+            .overflow_y_scrollbar()
+            .child(
+                h_flex()
+                    .min_h_full()
+                    .items_stretch()
+                    .justify_center()
+                    .px(px(40.0))
+                    .child(column),
             )
-            .child(self.render_home_footer(palette, cx))
             .into_any_element()
     }
 
@@ -444,7 +471,14 @@ impl AppView {
             )
         };
         section(eyebrow(palette, t!("home.folders")), None, palette, mono)
-            .child(h_flex().gap(px(10.0)).children(home).child(picker))
+            .child(
+                h_flex()
+                    .flex_wrap()
+                    .gap(px(10.0))
+                    .items_stretch()
+                    .children(home)
+                    .child(picker),
+            )
             .into_any_element()
     }
 
@@ -468,14 +502,14 @@ impl AppView {
                 .as_ref()
                 .is_some_and(|target| self.target.same_place(target));
         let dashed = target.is_none() && !picked;
-        h_flex()
+        v_flex()
             .id(id)
             .flex_1()
+            .flex_basis(px(FOLDER_CARD_MIN_WIDTH))
             .min_w_0()
-            .h(px(FOLDER_CARD_HEIGHT))
+            .py(px(10.0))
             .px(px(14.0))
-            .gap(px(8.0))
-            .items_center()
+            .gap(px(4.0))
             .rounded(px(RADIUS_LG))
             .border_1()
             .when(dashed, |card| card.border_dashed())
@@ -484,7 +518,7 @@ impl AppView {
             } else {
                 palette.border
             })
-            .when(selected, |card| card.border_2().px(px(13.0)))
+            .when(selected, |card| card.border_2().py(px(9.0)).px(px(13.0)))
             .bg(if selected {
                 palette.accent_subtle
             } else {
@@ -498,22 +532,27 @@ impl AppView {
                     style.border_color(palette.border_strong)
                 }
             })
-            .child(Icon::new(icon).small().text_color(if selected {
-                palette.accent_text
-            } else {
-                palette.fg_subtle
-            }))
             .child(
-                div()
-                    .flex_none()
-                    .font_weight(FontWeight::MEDIUM)
-                    .child(title),
+                h_flex()
+                    .gap(px(8.0))
+                    .items_center()
+                    .min_w_0()
+                    .child(Icon::new(icon).small().text_color(if selected {
+                        palette.accent_text
+                    } else {
+                        palette.fg_subtle
+                    }))
+                    .child(
+                        div()
+                            .min_w_0()
+                            .truncate()
+                            .font_weight(FontWeight::MEDIUM)
+                            .child(title),
+                    ),
             )
             .child(
                 div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
+                    .pl(px(24.0))
                     .font_family(mono.clone())
                     .text_size(px(12.0))
                     .text_color(palette.fg_subtle)
@@ -603,37 +642,31 @@ impl AppView {
             .into_any_element()
     }
 
-    /// The footer pinned under the list: what Vano does with the files, and the Scan button.
-    fn render_home_footer(&self, palette: &Palette, cx: &mut Context<Self>) -> AnyElement {
+    /// The Scan button, centered under the places to scan, and how to scan in one step.
+    fn render_scan_button(&self, palette: &Palette, cx: &mut Context<Self>) -> AnyElement {
         let scan_label = t!("home.scan", target = self.target.label()).into_owned();
-        h_flex()
-            .flex_none()
-            .justify_center()
-            .px(px(40.0))
-            .border_t_1()
-            .border_color(palette.border)
-            .bg(palette.bg)
+        let hint = if self.distros.is_empty() {
+            t!("home.scan_hint")
+        } else {
+            t!("home.scan_hint_wsl")
+        };
+        v_flex()
+            .mt(px(22.0))
+            .gap(px(8.0))
+            .items_center()
             .child(
-                h_flex()
-                    .w_full()
-                    .max_w(px(HOME_COLUMN_WIDTH))
-                    .py(px(10.0))
-                    .gap(px(16.0))
-                    .items_center()
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .text_size(px(12.0))
-                            .line_height(px(17.0))
-                            .text_color(palette.fg_muted)
-                            .child(t!(trash_key!("home.footer"))),
-                    )
-                    .child(
-                        PrimaryButton::new("scan", scan_label)
-                            .key_hint("\u{21b5}")
-                            .on_click(cx.listener(|view, _, _, cx| view.start_scan(cx))),
-                    ),
+                PrimaryButton::new("scan", scan_label)
+                    .height(SCAN_BUTTON_HEIGHT)
+                    .min_width(SCAN_BUTTON_MIN_WIDTH)
+                    .key_hint("\u{21b5}")
+                    .on_click(cx.listener(|view, _, _, cx| view.start_scan(cx))),
+            )
+            .child(
+                div()
+                    .text_center()
+                    .text_size(px(12.0))
+                    .text_color(palette.fg_subtle)
+                    .child(hint),
             )
             .into_any_element()
     }

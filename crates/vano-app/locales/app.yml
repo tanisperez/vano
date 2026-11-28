@@ -145,6 +145,16 @@ _version: 2
   es: "Cualquier carpeta, recurso de red o disco"
   gl: "Calquera cartafol, recurso de rede ou disco"
   it: "Qualsiasi cartella, condivisione di rete o disco"
+"home.scan_hint":
+  en: "Select a drive or folder above. Double-click to scan it right away."
+  es: "Elige un disco o una carpeta arriba. Con doble clic se analiza al momento."
+  gl: "Escolle un disco ou un cartafol arriba. Con dobre clic analízase ao momento."
+  it: "Scegli un disco o una cartella qui sopra. Con un doppio clic viene analizzato subito."
+"home.scan_hint_wsl":
+  en: "Select a drive, distribution or folder above. Double-click to scan it right away."
+  es: "Elige un disco, una distribución o una carpeta arriba. Con doble clic se analiza al momento."
+  gl: "Escolle un disco, unha distribución ou un cartafol arriba. Con dobre clic analízase ao momento."
+  it: "Scegli un disco, una distribuzione o una cartella qui sopra. Con un doppio clic viene analizzato subito."
 "home.disk_full":
   en: "%{pct}% full"
   es: "%{pct}% lleno"

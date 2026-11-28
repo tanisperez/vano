@@ -62,8 +62,12 @@ pub const RING_THICKNESS: f32 = 20.0;
 pub const HOME_COLUMN_WIDTH: f32 = 780.0;
 /// Side length of the home screen's logo square.
 pub const HOME_LOGO_SIZE: f32 = 40.0;
-/// Height of the home folder and folder picker cards.
-pub const FOLDER_CARD_HEIGHT: f32 = 40.0;
+/// Width under which the home folder and folder picker cards wrap to one per row.
+pub const FOLDER_CARD_MIN_WIDTH: f32 = 280.0;
+/// Height of the home screen's Scan button.
+pub const SCAN_BUTTON_HEIGHT: f32 = 40.0;
+/// Minimum width of the home screen's Scan button.
+pub const SCAN_BUTTON_MIN_WIDTH: f32 = 220.0;
 /// Height of a WSL distribution row.
 pub const WSL_ROW_HEIGHT: f32 = 38.0;
 /// Height of a recent scan row.
