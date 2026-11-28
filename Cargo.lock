@@ -7161,7 +7161,7 @@ dependencies = [
 
 [[package]]
 name = "vano-app"
-version = "1.0.0-dev"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "dirs 7.0.0",
@@ -7188,7 +7188,7 @@ dependencies = [
 
 [[package]]
 name = "vano-cli"
-version = "1.0.0-dev"
+version = "1.0.0"
 dependencies = [
  "clap",
  "clap_complete",
@@ -7208,14 +7208,14 @@ dependencies = [
 
 [[package]]
 name = "vano-core"
-version = "1.0.0-dev"
+version = "1.0.0"
 dependencies = [
  "pretty_assertions",
 ]
 
 [[package]]
 name = "vano-delete"
-version = "1.0.0-dev"
+version = "1.0.0"
 dependencies = [
  "chrono",
  "dirs 7.0.0",
@@ -7229,7 +7229,7 @@ dependencies = [
 
 [[package]]
 name = "vano-rules"
-version = "1.0.0-dev"
+version = "1.0.0"
 dependencies = [
  "dirs 7.0.0",
  "vano-core",
@@ -7237,7 +7237,7 @@ dependencies = [
 
 [[package]]
 name = "vano-scan"
-version = "1.0.0-dev"
+version = "1.0.0"
 dependencies = [
  "crossbeam-deque",
  "crossbeam-utils",
@@ -7250,7 +7250,7 @@ dependencies = [
 
 [[package]]
 name = "vano-system"
-version = "1.0.0-dev"
+version = "1.0.0"
 dependencies = [
  "dirs 7.0.0",
  "log",
@@ -7264,7 +7264,7 @@ dependencies = [
 
 [[package]]
 name = "vano-wsl"
-version = "1.0.0-dev"
+version = "1.0.0"
 dependencies = [
  "dirs 7.0.0",
  "tempfile",
