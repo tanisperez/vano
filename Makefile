@@ -25,7 +25,7 @@ help:
 	@echo "  site          Serve the website on http://localhost:8000"
 
 run:
-	cargo run
+	cargo run --bin vano
 
 build:
 	cargo build
