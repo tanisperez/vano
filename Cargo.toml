@@ -20,7 +20,6 @@ telaio-app = { git = "https://github.com/tanisperez/telaio", tag = "v0.32.0" }
 serde = "1"
 serde_json = "1"
 anyhow = "1"
-fastrand = "2"
 pretty_assertions = "1.4"
 tempfile = "3"
 dirs = "7"
