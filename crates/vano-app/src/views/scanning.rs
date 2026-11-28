@@ -67,6 +67,7 @@ impl AppView {
                 value: format::count(progress.files).into(),
                 sub: SharedString::default(),
                 sub_color: palette.fg_subtle,
+                highlight: false,
             },
             Stat {
                 label: t!("scan.counted").into(),
@@ -78,6 +79,7 @@ impl AppView {
                     .unwrap_or_default()
                     .into(),
                 sub_color: palette.fg_subtle,
+                highlight: false,
             },
             Stat {
                 label: t!("scan.elapsed").into(),
@@ -85,6 +87,7 @@ impl AppView {
                 value: format::seconds(elapsed).into(),
                 sub: SharedString::default(),
                 sub_color: palette.fg_subtle,
+                highlight: false,
             },
             Stat {
                 label: t!("scan.throughput").into(),
@@ -92,6 +95,7 @@ impl AppView {
                 value: format::throughput(progress.bytes, elapsed).into(),
                 sub: SharedString::default(),
                 sub_color: palette.fg_subtle,
+                highlight: false,
             },
         ];
 

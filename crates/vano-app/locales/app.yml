@@ -635,6 +635,16 @@ _version: 2
   es: "%{size} liberados"
   gl: "%{size} liberados"
   it: "%{size} liberati"
+"toast.in_trash":
+  en: "%{size}, still on the disk until you empty the Trash"
+  es: "%{size}, siguen en el disco hasta que vacíes la papelera"
+  gl: "%{size}, seguen no disco ata que baleires o lixo"
+  it: "%{size}, ancora sul disco finché non svuoti il cestino"
+"toast.in_trash.windows":
+  en: "%{size}, still on the disk until you empty the Recycle Bin"
+  es: "%{size}, siguen en el disco hasta que vacíes la papelera de reciclaje"
+  gl: "%{size}, seguen no disco ata que baleires a papeleira de reciclaxe"
+  it: "%{size}, ancora sul disco finché non svuoti il cestino"
 "toast.moved.one":
   en: "Moved %{n} item to the Trash"
   es: "%{n} elemento movido a la papelera"
@@ -700,6 +710,41 @@ _version: 2
   es: "Uso del disco"
   gl: "Uso do disco"
   it: "Utilizzo del disco"
+"results.in_trash":
+  en: "In the Trash"
+  es: "En la papelera"
+  gl: "No lixo"
+  it: "Nel cestino"
+"results.in_trash.windows":
+  en: "In the Recycle Bin"
+  es: "En la papelera de reciclaje"
+  gl: "Na papeleira de reciclaxe"
+  it: "Nel cestino"
+"results.in_trash_sub":
+  en: "empty it to free it"
+  es: "vacíala para liberarlo"
+  gl: "baléirao para liberalo"
+  it: "svuotalo per liberarlo"
+"results.trash_legend":
+  en: "in the Trash, not freed yet"
+  es: "en la papelera, aún sin liberar"
+  gl: "no lixo, aínda sen liberar"
+  it: "nel cestino, non ancora liberato"
+"results.trash_legend.windows":
+  en: "in the Recycle Bin, not freed yet"
+  es: "en la papelera de reciclaje, aún sin liberar"
+  gl: "na papeleira de reciclaxe, aínda sen liberar"
+  it: "nel cestino, non ancora liberato"
+"results.usage_figures_trash":
+  en: "%{used} used · %{trash} in the Trash"
+  es: "%{used} usados · %{trash} en la papelera"
+  gl: "%{used} usados · %{trash} no lixo"
+  it: "%{used} usati · %{trash} nel cestino"
+"results.usage_figures_trash.windows":
+  en: "%{used} used · %{trash} in the Recycle Bin"
+  es: "%{used} usados · %{trash} en la papelera de reciclaje"
+  gl: "%{used} usados · %{trash} na papeleira de reciclaxe"
+  it: "%{used} usati · %{trash} nel cestino"
 "results.usage_legend":
   en: "selected, will be freed"
   es: "seleccionado, se liberará"

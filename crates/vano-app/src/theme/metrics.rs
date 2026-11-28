@@ -32,8 +32,9 @@ pub const STAT_HEIGHT: f32 = 90.0;
 pub const USAGE_BAR_HEIGHT: f32 = 14.0;
 /// Height of the usage bar of a disk card on the home screen.
 pub const DRIVE_BAR_HEIGHT: f32 = 8.0;
-/// Width of the label column of the disk usage panel, enough for "used" and "free" in full.
-pub const USAGE_LABEL_WIDTH: f32 = 190.0;
+/// Width of the label column of the disk usage panel, enough for "used" and "free", or "used"
+/// and "in the Trash", in full.
+pub const USAGE_LABEL_WIDTH: f32 = 240.0;
 /// Width of the percentage column of the disk usage panel.
 pub const USAGE_PERCENT_WIDTH: f32 = 60.0;
 /// Share of the panel the three stats next to the disk usage bars take at least. A narrow window

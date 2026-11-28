@@ -68,6 +68,8 @@ pub struct Stat {
     pub value: SharedString,
     pub sub: SharedString,
     pub sub_color: Hsla,
+    /// Tinted with the accent, for a figure that needs attention (In the Trash).
+    pub highlight: bool,
 }
 
 /// The row of four stats at the top of the scanning and results screens.
@@ -84,6 +86,7 @@ pub fn stats_row(palette: &Palette, mono: &SharedString, stats: Vec<Stat>) -> Di
                 .px(px(16.0))
                 .justify_center()
                 .gap(px(10.0))
+                .when(stat.highlight, |cell| cell.bg(palette.accent_subtle))
                 .when(index + 1 < count, |cell| {
                     cell.border_r_1().border_color(palette.border)
                 })

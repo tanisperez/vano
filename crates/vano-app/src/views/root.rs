@@ -972,7 +972,11 @@ impl AppView {
         let gone_size: u64 = gone.iter().map(|node| results.tree.node(*node).size).sum();
         if !moved.nodes.is_empty() || !gone.is_empty() {
             results.mark_trashed(&gone);
-            results.mark_trashed(&moved.nodes);
+            if mode == trash::DeleteMode::Permanent {
+                results.mark_trashed(&moved.nodes);
+            } else {
+                results.mark_in_trash(&moved.nodes);
+            }
             self.explorer.generation += 1;
             if let Some(Detail::Node(node)) = self.detail
                 && results.tree.is_removed(node)
@@ -1042,7 +1046,10 @@ impl AppView {
                 format!(
                     "{} \u{b7} {}",
                     format::counted(trash::trash_key!("toast.moved"), count as u64),
-                    format::size(freed),
+                    rust_i18n::t!(
+                        trash::trash_key!("toast.in_trash"),
+                        size = format::size(freed)
+                    ),
                 )
             };
             self.show_toast(text, undo, false, cx);

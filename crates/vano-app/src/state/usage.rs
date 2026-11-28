@@ -38,12 +38,15 @@ pub struct UsagePreview {
     pub free_after: u64,
     /// Bytes the preview really takes off, never more than the disk uses.
     pub freed: u64,
+    /// Bytes of the used ones that Vano moved to the Trash, never more than the disk uses.
+    pub in_trash: u64,
 }
 
 impl UsagePreview {
-    pub fn new(disk: DiskUsage, selected: u64) -> Self {
+    pub fn new(disk: DiskUsage, selected: u64, in_trash: u64) -> Self {
         let used = disk.used();
-        let freed = selected.min(used);
+        let in_trash = in_trash.min(used);
+        let freed = selected.min(used - in_trash);
         Self {
             total: disk.total,
             used,
@@ -51,7 +54,14 @@ impl UsagePreview {
             used_after: used - freed,
             free_after: disk.available.saturating_add(freed),
             freed,
+            in_trash,
         }
+    }
+
+    /// Where the bytes held by the Trash start on the Now bar, from 0 to 1: they sit at the end
+    /// of the used space.
+    pub fn trash_start(&self) -> f32 {
+        self.of_total(self.used - self.in_trash)
     }
 
     /// How full the disk is now, from 0 to 1.
@@ -115,7 +125,7 @@ mod tests {
 
     #[test]
     fn the_preview_takes_the_selection_off_the_used_bytes() {
-        let preview = UsagePreview::new(disk(), 150);
+        let preview = UsagePreview::new(disk(), 150, 0);
         assert_eq!(preview.used, 400);
         assert_eq!(preview.used_after, 250);
         assert_eq!(preview.free_after, 230);
@@ -125,7 +135,7 @@ mod tests {
 
     #[test]
     fn a_selection_bigger_than_the_used_bytes_empties_the_disk_at_most() {
-        let preview = UsagePreview::new(disk(), 9_000);
+        let preview = UsagePreview::new(disk(), 9_000, 0);
         assert_eq!(preview.freed, 400);
         assert_eq!(preview.used_after, 0);
         assert_eq!(preview.free_after, 480);
@@ -140,8 +150,20 @@ mod tests {
                 free: 0,
             },
             10,
+            0,
         );
         assert_eq!(preview.fraction(), 0.0);
+    }
+
+    #[test]
+    fn the_trash_sits_at_the_end_of_the_used_space() {
+        let preview = UsagePreview::new(disk(), 100, 50);
+        assert_eq!(preview.used, 400);
+        assert_eq!(preview.trash_start(), 0.7);
+        // The selection is still in the tree, apart from what the Trash holds.
+        assert_eq!(preview.used_after, 300);
+        let full = UsagePreview::new(disk(), 9_000, 100);
+        assert_eq!(full.freed, 300);
     }
 
     #[test]

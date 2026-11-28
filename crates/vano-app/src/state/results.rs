@@ -29,6 +29,10 @@ pub struct Results {
     pub seconds: f64,
     /// Size and free space of the file system the scanned folder is on.
     pub fs: Option<vano_scan::DiskUsage>,
+    /// Bytes Vano moved to the Trash from these results and did not put back. They are still
+    /// on the disk until the Trash is emptied. Only what Vano moved: the real Trash also holds
+    /// what other apps put there, and the Recycle Bin has no safe API to read it.
+    pub in_trash: u64,
     /// For every node, the category that takes the most bytes inside it (a file's own one).
     /// Colors the treemap: a folder full of code projects reads as code even if its own path
     /// says nothing.
@@ -101,6 +105,7 @@ impl Results {
             covered,
             scanned,
             fs,
+            in_trash: 0,
             dominant,
             category_sums,
             reclaim: HashMap::new(),
@@ -164,6 +169,18 @@ impl Results {
     /// The recommendation with this rule id.
     pub fn rec(&self, rule: &str) -> Option<&Recommendation> {
         self.recs.iter().find(|rec| rec.rule == rule)
+    }
+
+    /// What files take on the disk that the scan did not count: folders it could not read, the
+    /// folders' own blocks and metadata. Neither the administrator's reserve nor what Vano
+    /// moved to the Trash is in it. None without the disk's figures.
+    pub fn not_scanned(&self) -> Option<u64> {
+        let scanned = self.tree.node(ROOT).size;
+        self.fs.map(|disk| {
+            disk.used()
+                .saturating_sub(scanned)
+                .saturating_sub(self.in_trash)
+        })
     }
 
     /// Size and count of the actionable recommendations of `status`.
@@ -279,11 +296,23 @@ impl Results {
         self.refresh_removed();
     }
 
-    /// Undoes [`Self::mark_trashed`] for `nodes`, after they were put back.
+    /// [`Self::mark_trashed`] for `nodes` moved to the Trash, which still holds their bytes.
+    pub fn mark_in_trash(&mut self, nodes: &[NodeId]) {
+        let size: u64 = nodes
+            .iter()
+            .filter(|node| !self.tree.is_removed(**node))
+            .map(|node| self.tree.node(*node).size)
+            .sum();
+        self.mark_trashed(nodes);
+        self.in_trash = self.in_trash.saturating_add(size);
+    }
+
+    /// Undoes [`Self::mark_in_trash`] for `nodes`, after they were put back.
     pub fn mark_restored(&mut self, nodes: &[NodeId]) {
         for node in nodes {
             self.tree.unmark_removed(*node);
             if !self.tree.is_removed(*node) {
+                self.in_trash = self.in_trash.saturating_sub(self.tree.node(*node).size);
                 self.category_sums
                     .shift(&self.tree, &self.categories, *node, true);
             }
@@ -507,6 +536,31 @@ mod tests {
         assert_eq!(dominant[1], Category::Code);
         assert_eq!(dominant[0], Category::Code);
         assert_eq!(dominant[3], Category::Media);
+    }
+
+    #[test]
+    fn the_trash_holds_what_was_moved_until_it_is_put_back() {
+        let mut results = sample();
+        results.fs = Some(vano_scan::DiskUsage {
+            total: 1_000 * MB,
+            available: 600 * MB,
+            free: 600 * MB,
+        });
+        assert_eq!(results.not_scanned(), Some(250 * MB));
+        results.mark_in_trash(&[1]);
+        assert_eq!(results.in_trash, 100 * MB);
+        // The moved bytes leave the tree but are not counted as not scanned.
+        assert_eq!(results.not_scanned(), Some(250 * MB));
+        results.mark_restored(&[1]);
+        assert_eq!(results.in_trash, 0);
+        assert_eq!(results.not_scanned(), Some(250 * MB));
+    }
+
+    #[test]
+    fn a_permanent_deletion_does_not_fill_the_trash() {
+        let mut results = sample();
+        results.mark_trashed(&[2]);
+        assert_eq!(results.in_trash, 0);
     }
 
     #[test]

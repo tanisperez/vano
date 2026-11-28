@@ -198,6 +198,10 @@ pub trait VanoColors {
     fn review_line(&self) -> Hsla;
     /// The diagonal hatch over the part of a disk usage bar that a cleanup would free.
     fn usage_hatch(&self) -> Hsla;
+    /// The part of a disk usage bar held by the Trash: grey, under [`Self::trash_hatch`].
+    fn trash_fill(&self) -> Hsla;
+    /// The diagonal hatch over the part held by the Trash.
+    fn trash_hatch(&self) -> Hsla;
     /// The colors of a disk usage bar at [`crate::state::usage::GRADIENT_STOPS`].
     fn usage_gradient(&self) -> [Hsla; 5];
     /// The color of a disk usage figure of `severity`.
@@ -208,6 +212,14 @@ impl VanoColors for Palette {
     fn usage_hatch(&self) -> Hsla {
         // On top of the gradient, whatever the mode.
         white().opacity(0.75)
+    }
+
+    fn trash_fill(&self) -> Hsla {
+        self.fg_subtle.opacity(0.85)
+    }
+
+    fn trash_hatch(&self) -> Hsla {
+        white().opacity(0.55)
     }
 
     fn usage_gradient(&self) -> [Hsla; 5] {

@@ -124,17 +124,15 @@ impl AppView {
     fn results_stats(&self, results: &Results, palette: &Palette) -> Vec<Stat> {
         let (safe, safe_count) = results.total(Status::Safe);
         let (review, review_count) = results.total(Status::Review);
-        let scanned = results.tree.node(ROOT).size;
-        // What files take on the disk but the scan did not count: folders it could not read,
-        // the folders' own blocks and metadata. The administrator's reserve is not in it.
-        let not_scanned = results.fs.map(|disk| disk.used().saturating_sub(scanned));
-        vec![
+        let not_scanned = results.not_scanned();
+        let mut stats = vec![
             Stat {
                 label: t!("results.safe").into(),
                 dot: Some(palette.success),
                 value: format::size(safe).into(),
                 sub: format::counted("common.items", safe_count as u64).into(),
                 sub_color: palette.fg_subtle,
+                highlight: false,
             },
             Stat {
                 label: t!("results.review").into(),
@@ -142,6 +140,7 @@ impl AppView {
                 value: format::size(review).into(),
                 sub: format::counted("common.items", review_count as u64).into(),
                 sub_color: palette.fg_subtle,
+                highlight: false,
             },
             Stat {
                 label: t!("results.not_scanned").into(),
@@ -156,8 +155,25 @@ impl AppView {
                 }
                 .into(),
                 sub_color: palette.fg_subtle,
+                highlight: false,
             },
-        ]
+        ];
+        // Before Not scanned, only once something went to the Trash: the Trash holds those bytes
+        // until it is emptied.
+        if results.in_trash > 0 {
+            stats.insert(
+                2,
+                Stat {
+                    label: t!(trash_key!("results.in_trash")).into(),
+                    dot: Some(palette.fg_subtle),
+                    value: format::size(results.in_trash).into(),
+                    sub: t!("results.in_trash_sub").into(),
+                    sub_color: palette.fg_subtle,
+                    highlight: true,
+                },
+            );
+        }
+        stats
     }
 
     /// Lays the explorer out again when its area, focus or data changed.

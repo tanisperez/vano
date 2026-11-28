@@ -10,6 +10,7 @@ use crate::state::format;
 use crate::state::number::format_decimal;
 use crate::state::results::Results;
 use crate::state::target::disk_name;
+use crate::state::trash::trash_key;
 use crate::state::usage::{Severity, UsagePreview};
 use crate::theme::metrics::{
     USAGE_BAR_HEIGHT, USAGE_LABEL_WIDTH, USAGE_PERCENT_WIDTH, USAGE_STATS_MIN_SHARE,
@@ -30,7 +31,7 @@ impl AppView {
         palette: &Palette,
         mono: &SharedString,
     ) -> Div {
-        let preview = UsagePreview::new(fs, results.selected_size());
+        let preview = UsagePreview::new(fs, results.selected_size(), results.in_trash);
         // The system's disk by its name; anything else (an external drive) by the scan's target.
         let name = if self.disk.is_some_and(|disk| disk.total == fs.total) {
             disk_name()
@@ -92,6 +93,31 @@ impl AppView {
                     )
                     .child(t!("results.usage_legend")),
             )
+            .when(preview.in_trash > 0, |header| {
+                header.child(
+                    h_flex()
+                        .gap(px(6.0))
+                        .items_center()
+                        .text_size(px(11.5))
+                        .text_color(palette.fg_subtle)
+                        .child(
+                            div()
+                                .relative()
+                                .flex_none()
+                                .w(px(18.0))
+                                .h(px(8.0))
+                                .rounded(px(2.0))
+                                .bg(palette.trash_fill())
+                                .overflow_hidden()
+                                .child(div().absolute().inset_0().bg(pattern_slash(
+                                    palette.trash_hatch(),
+                                    1.5,
+                                    5.0,
+                                ))),
+                        )
+                        .child(t!(trash_key!("results.trash_legend"))),
+                )
+            })
             .child(div().flex_1())
             .child(
                 div()
@@ -99,6 +125,17 @@ impl AppView {
                     .text_color(delta_color)
                     .child(delta),
             );
+        let trash_start = preview.trash_start();
+        let now_figures = if preview.in_trash > 0 {
+            t!(
+                trash_key!("results.usage_figures_trash"),
+                used = format::size(preview.used),
+                trash = format::size(preview.in_trash)
+            )
+            .into_owned()
+        } else {
+            figures(preview.used, preview.free)
+        };
         let bars = v_flex()
             .flex_1()
             .min_w_0()
@@ -111,19 +148,20 @@ impl AppView {
             .child(header)
             .child(usage_row(
                 t!("results.usage_now").into(),
-                preview.used,
-                preview.free,
+                now_figures,
                 now,
-                selected.then_some((after, now, UsageMark::Hatch)),
+                // The selection sits just before what the Trash holds, at the end of the fill.
+                selected.then_some((after - (now - trash_start), trash_start, UsageMark::Hatch)),
+                (preview.in_trash > 0).then_some(trash_start),
                 palette,
                 mono,
             ))
             .child(usage_row(
                 t!("results.usage_after").into(),
-                preview.used_after,
-                preview.free_after,
+                figures(preview.used_after, preview.free_after),
                 after,
                 selected.then_some((after, now, UsageMark::Outline)),
+                None,
                 palette,
                 mono,
             ));
@@ -140,6 +178,7 @@ impl AppView {
                     .py(px(12.0))
                     .justify_center()
                     .gap(px(6.0))
+                    .when(stat.highlight, |cell| cell.bg(palette.accent_subtle))
                     .when(index + 1 < count, |cell| {
                         cell.border_r_1().border_color(palette.border)
                     })
@@ -179,19 +218,33 @@ impl AppView {
     }
 }
 
-/// One bar with its label, what it means in bytes, and its percentage.
+/// `262 GB used · 213 GB free`.
+fn figures(used: u64, free: u64) -> String {
+    t!(
+        "results.usage_figures",
+        used = format::size(used),
+        free = format::size(free)
+    )
+    .into_owned()
+}
+
+/// One bar with its label, what it means in bytes (`figures`), and its percentage. The bar
+/// is hatched in grey from `trash_from` to its end.
 fn usage_row(
     label: SharedString,
-    used: u64,
-    free: u64,
+    figures: String,
     fraction: f32,
     mark: Option<(f32, f32, UsageMark)>,
+    trash_from: Option<f32>,
     palette: &Palette,
     mono: &SharedString,
 ) -> Div {
     let mut bar = UsageBar::new(fraction, USAGE_BAR_HEIGHT);
     if let Some((from, to, kind)) = mark {
         bar = bar.mark(from, to, kind);
+    }
+    if let Some(from) = trash_from {
+        bar = bar.trash(from);
     }
     h_flex()
         .items_center()
@@ -212,11 +265,7 @@ fn usage_row(
                         .truncate()
                         .text_size(px(11.5))
                         .text_color(palette.fg_subtle)
-                        .child(t!(
-                            "results.usage_figures",
-                            used = format::size(used),
-                            free = format::size(free)
-                        )),
+                        .child(figures),
                 ),
         )
         .child(div().flex_1().min_w_0().child(bar))

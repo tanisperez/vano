@@ -222,7 +222,9 @@ Every screen has the title bar on top and the status bar at the bottom.
    open by themselves 1.4 s after the end.
 4. **Results** (`views/results.rs`): the "Disk usage" panel, with a Now and an After cleanup bar
    that preview the selection (hatched on Now, outlined in `success` on After cleanup) next to
-   Safe to remove, Needs review and Not scanned, then the "Explorer" card (breadcrumb, the treemap, rings or ranking of
+   Safe to remove, Needs review and Not scanned. Once items were moved to the Trash, the end of
+   the Now bar is hatched in grey and a fourth figure, In the Trash (tinted `accent_subtle`),
+   counts what Vano moved and keeps it out of Not scanned. Then the "Explorer" card (breadcrumb, the treemap, rings or ranking of
    the focused folder, Category or Cleanup coloring, and the legend) and the "Recommendations"
    panel on the right, grouped in Safe to remove and Review first, with checkboxes and "Select
    safe", and a centered "Delete" 180 wide. A click on a recommendation or a tile opens its detail (badge, description, reason,

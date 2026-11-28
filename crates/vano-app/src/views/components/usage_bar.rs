@@ -23,6 +23,7 @@ pub struct UsageBar {
     height: f32,
     round_fill: bool,
     mark: Option<(f32, f32, UsageMark)>,
+    trash_from: Option<f32>,
 }
 
 impl UsageBar {
@@ -32,6 +33,7 @@ impl UsageBar {
             height,
             round_fill: false,
             mark: None,
+            trash_from: None,
         }
     }
 
@@ -46,6 +48,12 @@ impl UsageBar {
         self.mark = Some((from, to, mark));
         self
     }
+
+    /// Hatches in grey the end of the fill from `from` (0 to 1): the bytes the Trash holds.
+    pub fn trash(mut self, from: f32) -> Self {
+        self.trash_from = Some(from);
+        self
+    }
 }
 
 impl RenderOnce for UsageBar {
@@ -56,6 +64,8 @@ impl RenderOnce for UsageBar {
         let pieces = segments(self.fraction);
         let last = pieces.len().saturating_sub(1);
         let hatch = palette.usage_hatch();
+        let (trash_fill, trash_hatch) = (palette.trash_fill(), palette.trash_hatch());
+        let fraction = self.fraction;
         let (raised, success, success_subtle) =
             (palette.raised, palette.success, palette.success_subtle);
         div()
@@ -110,5 +120,20 @@ impl RenderOnce for UsageBar {
                         }
                     }),
             )
+            .children(self.trash_from.filter(|from| *from < fraction).map(|from| {
+                div()
+                    .absolute()
+                    .top_0()
+                    .bottom_0()
+                    .left(relative(from))
+                    .w(relative(fraction - from))
+                    .bg(trash_fill)
+                    .child(
+                        div()
+                            .absolute()
+                            .inset_0()
+                            .bg(pattern_slash(trash_hatch, 1.5, 5.0)),
+                    )
+            }))
     }
 }
