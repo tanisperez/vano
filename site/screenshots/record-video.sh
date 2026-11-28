@@ -131,7 +131,7 @@ click 2022 64 1.0      # Settings
 click 1579 560 1.0     # Dark
 click 1579 907 1.3     # Electric
 click 1702 128 0.8     # closes Settings
-click 1120 665 2.6     # Scan Home folder
+click 1120 723 2.6     # Scan Home folder
 # The poster: the results of the scan, colored by category, without the pointer.
 spectacle -b -n -a -o "$WORK/poster.png" || die "spectacle failed"
 click 291 717 2.2      # the atlas-api tile inside dev: zooms into it
@@ -142,7 +142,7 @@ click 1329 448 1.2     # Treemap
 click 1200 448 2.0     # Cleanup coloring
 click 1847 617 2.2     # the "Rust build output" recommendation
 click 2112 1203 2.0    # Delete: the confirmation
-click 1360 979 3.2     # Move to Trash: the demo home's own files go to its own Trash
+click 1370 938 3.2     # Move to Trash: the demo home's own files go to its own Trash
 
 kill -INT "$REC_PID"
 wait "$REC_PID"
