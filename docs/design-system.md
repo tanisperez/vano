@@ -5,7 +5,7 @@ that used to live in `vano_design_system/`: the design is implemented, so the co
 of truth and this file is its readable summary. If this file and the code disagree, the code
 wins; fix this file.
 
-Vano uses telaio's tokens, metrics, fonts and standard components (`~/dev/telaio`, the same ones
+Vano uses telaio's tokens, metrics, fonts and standard components (`~/dev/vesper/telaio`, the same ones
 as Postino) and extends them for a disk analyzer: three accent palettes, six category colors for the treemap, two
 cleanup treatments and the motion of the scan.
 
