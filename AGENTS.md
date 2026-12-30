@@ -10,12 +10,14 @@ only adds what is specific to Vano, and wins where the two differ.
 
 ## Project
 
-Vano is a native desktop disk analyzer written in Rust with `gpui` (through `gpui-kit` 0.10.0,
-the same stack as Postino in `~/dev/postino`). It scans the home folder, the whole disk or any
-folder, shows what fills it in an animated treemap, and recommends what can be moved to the
-Trash safely. Targets: Linux first, then macOS and Windows. Nothing is removed without a
-confirmation, which asks whether to move the items to the system Trash, where they can be put
+Vano is a native desktop disk analyzer written in Rust with `gpui` (through `gpui-kit`). It scans the
+home folder, the whole disk or any folder, shows what fills it in an animated treemap, and
+recommends what can be moved to the Trash safely. Targets: Linux first, then macOS and Windows.
+Nothing is removed without a confirmation, which asks whether to move the items to the system Trash, where they can be put
 back, or to delete them for good. It starts at the Trash in every session.
+
+Vano is still on `gpui-kit` 0.10.0 and telaio `v0.32.0`, behind the other apps. Read those versions'
+source, and check that a telaio component exists there before using it.
 
 The design system (palettes, type, metrics, screens, motion, icon) is summarized in
 `docs/design-system.md`; the code is its source of truth. The original mockups are kept in git
@@ -120,10 +122,8 @@ bands rising from the bottom, sized by the Safe and Review bytes inside it
 `VANO_LOG=debug` logs scans, rule timings, tile clicks and every treemap animation with its
 frame count and fps.
 
-On KDE Wayland, run the app through XWayland (`env -u WAYLAND_DISPLAY`) to drive it with
-`xdotool`. xdotool works in logical coordinates (physical divided by the display scale, see
-`kscreen-doctor -o`), and `spectacle -b -n -f -o file.png` captures the screen; `import` and
-`ffmpeg x11grab` return stale frames of a gpui window.
+Run it in the headless sway of the shared rules (section 17), never on the user's desktop. `import`
+and `ffmpeg x11grab` return stale frames of a gpui window.
 
 ## Working rules
 
